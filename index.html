@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -270,7 +271,7 @@
         }
 
         footer {
-            padding: 24px 48px;
+            padding: 28px 48px;
             border-top: 1px solid var(--border);
             background: #f8fafc;
             text-align: center;
@@ -280,6 +281,36 @@
 
         footer p {
             margin: 4px 0;
+        }
+
+        .visitor-counter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--white);
+        }
+
+        .visitor-counter svg {
+            width: 18px;
+            height: 18px;
+            color: var(--muted);
+        }
+
+        #visitor-count {
+            color: var(--navy);
+            font-size: 18px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .visitor-label {
+            font-size: 12px;
+            color: var(--muted);
         }
 
         @media (max-width: 1040px) {
@@ -428,6 +459,7 @@
                         Root Cause Analysis &bull; Software Troubleshooting
                         &bull; Incident Management &bull; Technical Escalations
                         &bull; Case Management &bull; Technical Documentation
+                        &bull; Customer Communication
                     </p>
                 </div>
 
@@ -734,15 +766,75 @@
 
     <footer>
         <p>Designed and deployed by Don Williams</p>
-        <p>Hosted on AWS &bull; Managed with Terraform &bull; Deployed via GitHub Actions</p>
 
-        <!-- Restore original visitor counter here -->
+        <p>
+            Hosted on AWS &bull; Managed with Terraform
+            &bull; Deployed via GitHub Actions
+        </p>
 
+        <div class="visitor-counter">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+
+            <span id="visitor-count" aria-live="polite">...</span>
+            <span class="visitor-label">Profile visits</span>
+        </div>
     </footer>
 
 </div>
 
-<!-- Restore original visitor counter JavaScript here -->
+<script>
+    async function updateVisitorCount() {
+        const counter = document.getElementById("visitor-count");
+
+        try {
+            const response = await fetch(
+                "https://l7bbqaunlb.execute-api.us-east-1.amazonaws.com/count",
+                {
+                    method: "GET",
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            let data = await response.json();
+
+            if (typeof data.body === "string") {
+                data = JSON.parse(data.body);
+            }
+
+            const count = data.count;
+
+            if (count === undefined || count === null ||
+                !Number.isFinite(Number(count))) {
+                throw new Error("Invalid visitor count response");
+            }
+
+            counter.textContent = Number(count).toLocaleString("en-US");
+
+        } catch (error) {
+            console.error("Visitor counter error:", error);
+            counter.textContent = "Unavailable";
+        }
+    }
+
+    updateVisitorCount();
+</script>
+
+</body>
+</html>
 
 </body>
 </html>
